@@ -8,6 +8,14 @@ st.caption("Emails, messages and job offers in English, Roman Urdu, Urdu and Hin
 
 LABEL = {"high": "HIGH RISK", "medium": "VERIFY FIRST", "low": "NO STRONG WARNING SIGNS"}
 
+VERIFY = ("Do not reply, pay, click links or share codes until you verify the source. "
+          "Find the official website yourself and contact the organisation using the number or email listed there, "
+          "not the details in the message.")
+
+def alert(level):
+    box = {"high": st.error, "medium": st.warning, "low": st.info}.get(level, st.warning)
+    box("ALERT: " + VERIFY)
+
 def classify_email(email_text):
     r = analyze(str(email_text))
     return LABEL[r["level"]], r["score"], "; ".join(r["reasons"])
@@ -20,6 +28,7 @@ if st.button("Classify"):
     else:
         result, score, reasons = classify_email(email_text)
         st.write(f"**Result:** {result} (risk score {score}/100)")
+        alert(next(k for k, v in LABEL.items() if v == result))
         if reasons:
             st.write(reasons)
 
@@ -45,6 +54,7 @@ if uploaded_file is not None:
             df["risk_score"] = results.apply(lambda x: x[1])
             df["reasons"] = results.apply(lambda x: x[2])
 
+            st.warning("ALERT: " + VERIFY)
             st.write("Classified Results:")
             st.dataframe(df)
 
@@ -64,6 +74,7 @@ st.caption("Website addresses and domains are sent to lookup services. A low res
 
 def show(r):
     st.write(f"**{LABEL.get(r['level'], 'Could not check')}**")
+    alert(r['level'])
     for reason in r["reasons"]:
         st.write("- " + reason)
     if r["not_checked"]:
