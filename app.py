@@ -1,20 +1,16 @@
 import streamlit as st
 import pandas as pd
-import joblib
-
-# Load the trained model and vectorizer
-model = joblib.load("model.pkl")
-vectorizer = joblib.load("vectorizer.pkl")
+from detector import analyze
+from webcheck import check_email, check_url
 
 st.title("Phishing Email Classifier")
+st.caption("Emails, messages and job offers in English, Roman Urdu, Urdu and Hindi. A low result does not prove safety.")
+
+LABEL = {"high": "HIGH RISK", "medium": "VERIFY FIRST", "low": "NO STRONG WARNING SIGNS"}
 
 def classify_email(email_text):
-    email_vector = vectorizer.transform([email_text])
-    prediction = model.predict(email_vector)[0]
-    probability = model.predict_proba(email_vector)[0]
-    result = "PHISHING" if prediction == 1 else "LEGITIMATE"
-    confidence = max(probability) * 100
-    return result, confidence
+    r = analyze(str(email_text))
+    return LABEL[r["level"]], r["score"], "; ".join(r["reasons"])
 
 # --- Single email classifier ---
 email_text = st.text_area("Paste email text here:")
@@ -22,8 +18,10 @@ if st.button("Classify"):
     if email_text.strip() == "":
         st.warning("Please paste some email text first.")
     else:
-        result, confidence = classify_email(email_text)
-        st.write(f"**Result:** {result} ({confidence:.1f}% confidence)")
+        result, score, reasons = classify_email(email_text)
+        st.write(f"**Result:** {result} (risk score {score}/100)")
+        if reasons:
+            st.write(reasons)
 
 st.divider()
 
@@ -42,20 +40,41 @@ if uploaded_file is not None:
     if "email_text" in df.columns:
         
         try:
-            results = df["email_text"].apply(classify_email)
+            results = df["email_text"].fillna("").apply(classify_email)
             df["prediction"] = results.apply(lambda x: x[0])
-            df["confidence"] = results.apply(lambda x: round(x[1], 1))
+            df["risk_score"] = results.apply(lambda x: x[1])
+            df["reasons"] = results.apply(lambda x: x[2])
 
             st.write("Classified Results:")
             st.dataframe(df)
 
             st.write("Basic Stats:")
             st.write(f"Total emails: {len(df)}")
-            st.write(f"Phishing detected: {(df['prediction'] == 'PHISHING').sum()}")
-            st.write(f"Legitimate: {(df['prediction'] == 'LEGITIMATE').sum()}")
-            st.write(f"Average confidence: {df['confidence'].mean():.1f}%")
-            st.write(f"Max confidence: {df['confidence'].max():.1f}%")
+            for label in LABEL.values():
+                st.write(f"{label}: {(df['prediction'] == label).sum()}")
+            st.write(f"Average risk score: {df['risk_score'].mean():.1f}")
+            st.write(f"Highest risk score: {df['risk_score'].max()}")
         except Exception as e:
             st.error(f"Something broke during classification: {e}")
     else:
         st.error("CSV must have a column named 'email_text'")
+
+st.subheader("Check a website or email sender")
+st.caption("Website addresses and domains are sent to lookup services. A low result does not prove they are safe.")
+
+def show(r):
+    st.write(f"**{LABEL.get(r['level'], 'Could not check')}**")
+    for reason in r["reasons"]:
+        st.write("- " + reason)
+    if r["not_checked"]:
+        st.caption("Not checked: " + ", ".join(r["not_checked"]))
+
+url = st.text_input("Website address")
+if st.button("Check website") and url:
+    show(check_url(url))
+sender = st.text_input("Sender's email address")
+reply_to = st.text_input("Reply-to address (optional)")
+official = st.text_input("Company's official website, found yourself (optional)")
+headers = st.text_area("Full email headers (optional)")
+if st.button("Check sender") and sender:
+    show(check_email(sender, reply_to, headers, official))
