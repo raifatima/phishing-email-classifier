@@ -48,3 +48,5 @@ It can miss scams and can flag genuine messages. A low result does not mean safe
 ## Author
 Rai — career transition into AI/security tooling
 
+
+
