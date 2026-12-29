@@ -15,6 +15,8 @@ def norm(s):
 
 PAY = r"(easypaisa|jazzcash|western union|gift card|usdt|bitcoin)"
 RULES = [
+ (40, "Asks you to pay first in order to get money, a prize or a parcel", [
+  r"\b(pay|send|deposit|transfer) .{0,15}\d[\d,]{2,}.{0,30}\b(to|and) (get|claim|receive|release|collect|withdraw)\b"]),
  (30, "Unexpected CV contact asking you to click a link: verify the company first", [
   r"(cv|resume|profile).{0,80}(click|link|register)", r"(click|register).{0,40}link.{0,80}(cv|resume)",
   r"(سی وی|پروفائل).{0,80}(لنک|رجسٹر|کلک)", r"(सीवी|प्रोफ़ाइल|प्रोफाइल).{0,80}(लिंक|रजिस्टर|क्लिक)"]),
