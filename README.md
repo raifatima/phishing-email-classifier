@@ -35,6 +35,16 @@ This demonstrates a realistic ML development cycle: build → test → find fail
 - Would require much larger, more diverse data for real-world deployment
 - No handling of images, attachments, or email headers — text content only
 
+## Multilingual scam checks
+Checks messages, job offers, website addresses and email senders.
+
+- Message checks cover English, Urdu, Roman Urdu and Hindi (some Arabic rules too).
+- `python train.py` rebuilds `multi_model.pkl`; `python test_skill.py` and `python test_webcheck.py` run the tests.
+- Set `WEBRISK_API_KEY` as a secret on the host to check reported-dangerous links.
+- Do not commit real people's messages or any API key to this public repository.
+
+It can miss scams and can flag genuine messages. A low result does not mean safe.
+
 ## Author
 Rai — career transition into AI/security tooling
 
