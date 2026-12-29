@@ -46,4 +46,4 @@ Checks messages, job offers, website addresses and email senders.
 It can miss scams and can flag genuine messages. A low result does not mean safe.
 
 ## Author
-Rai — career transition into AI/security toolingss
+Rai — career transition into AI/security tooling
