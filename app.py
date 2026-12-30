@@ -85,7 +85,10 @@ if st.button("Check website") and url:
     show(check_url(url))
 sender = st.text_input("Sender's email address")
 reply_to = st.text_input("Reply-to address (optional)")
-official = st.text_input("Company's official website, found yourself (optional)")
+official = st.text_input("Company's official website (required: search for it yourself, do not copy it from the email)")
 headers = st.text_area("Full email headers (optional)")
-if st.button("Check sender") and sender:
-    show(check_email(sender, reply_to, headers, official))
+if st.button("Check sender"):
+    if "@" not in sender or "." not in official:
+        st.error("Enter both the sender's email address and the company's official website.")
+    else:
+        show(check_email(sender, reply_to, headers, official))
