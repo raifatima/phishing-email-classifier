@@ -14,7 +14,11 @@ VERIFY = ("Do not reply, pay, click links or share codes until you verify the so
 
 def alert(level):
     box = {"high": st.error, "medium": st.warning, "low": st.info}.get(level, st.warning)
-    box("ALERT: " + VERIFY)
+    if level == "low":
+        st.info("No common scam signs found. This does not confirm who sent it or whether it is true. "
+                "If unsure, check with someone you trust.")
+    else:
+        box("ALERT: " + VERIFY)
 
 def classify_email(email_text):
     r = analyze(str(email_text))
@@ -111,3 +115,11 @@ if st.button("Check sender"):
         st.error("Enter both the sender's email address and the company's official website.")
     else:
         show(check_email(sender, reply_to, headers, official))
+
+st.divider()
+st.caption(
+    "**Disclaimer:** This tool detects common signs of scams and phishing and rates the risk. "
+    "It is not final proof: it can miss scams or flag genuine messages. Verify through a source "
+    "you trust before you pay, reply, click or share information. If you've already sent money "
+    "or a code, contact your bank or wallet provider immediately."
+)
