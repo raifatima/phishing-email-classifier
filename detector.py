@@ -15,13 +15,21 @@ def norm(s):
 
 PAY = r"(easypaisa|jazzcash|western union|gift card|usdt|bitcoin)"
 RULES = [
+ (60, "Asks for money before you can start a job", [
+  r"(deposit|pay|send).{0,25}\d.{0,30}(uniform|training|id card|registration).{0,30}(before|to) (join|start)"]),
+ (60, "Asks you to send money for a loan", [
+  r"\bloan\b.{0,60}\d[\d,]{2,}.{0,20}(bhej|jama|send|transfer)"]),
+ (60, "Urgent money request from someone who says not to call", [
+  r"\d[\d,]{2,}.{0,40}(bhej|send).{0,60}(call (mat|na|nah)|(don't|do not) call)"]),
+ (40, "Delivery or customs problem with a shortened link", [
+  r"(parcel|package|delivery|shipment|customs|courier).{0,100}(bit\.ly|tinyurl\.com|cutt\.ly|is\.gd)"]),
  (40, "Asks you to pay first in order to get money, a prize or a parcel", [
   r"\b(pay|send|deposit|transfer) .{0,15}\d[\d,]{2,}.{0,30}\b(to|and) (get|claim|receive|release|collect|withdraw)\b"]),
  (30, "Unexpected CV contact asking you to click a link: verify the company first", [
   r"(cv|resume|profile).{0,80}(click|link|register)", r"(click|register).{0,40}link.{0,80}(cv|resume)",
   r"(سی وی|پروفائل).{0,80}(لنک|رجسٹر|کلک)", r"(सीवी|प्रोफ़ाइल|प्रोफाइल).{0,80}(लिंक|रजिस्टर|क्लिक)"]),
  (30, "Says you were selected, approved or won something: confirm it at the official source", [
-  r"(visa|application) .{0,15}(approved|accepted)", r"(you|u) (have been|are|were|got) (s\w?r?elected|selected|shortlisted|approved)",
+  r"(visa|application) .{0,15}(approved|accepted)", r"(?<!if )(?<!whether )(you|u) (have been|are|were|got) (s\w?r?elected|selected|shortlisted|approved)",
   r"(visa|scholarship|certification|course|internship|job) .{0,30}(approve|select|manzoor|muntakhib)",
   r"(آپ|ویزا).{0,40}(منتخب|منظور)", r"(आप|वीज़ा|वीजा).{0,40}(चयन|चुने|मंज़ूर|मंजूर|स्वीकृत)"]),
  (40, "Asks for a deposit or payment", [
