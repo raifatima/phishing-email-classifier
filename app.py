@@ -20,8 +20,27 @@ def classify_email(email_text):
     r = analyze(str(email_text))
     return LABEL[r["level"]], r["score"], "; ".join(r["reasons"])
 
+with st.expander("How to use this app"):
+    st.markdown("""
+**Got a message?** (email, SMS or WhatsApp) Paste it in the first box and click the button below it.
+
+**Got only a link?** Do not open it. Paste it under *Website address* and click *Check website*.
+
+**Checking an email sender?** Enter the sender's address and the company's official website, which you search for yourself. Then click *Check sender*. Other boxes are optional.
+
+**Many messages?** Upload a CSV file with a column named `email_text`.
+
+| Result | What to do |
+|---|---|
+| HIGH RISK | Do not reply, pay or click. Block and report. |
+| VERIFY FIRST | Confirm through the official website before doing anything. |
+| NO STRONG WARNING SIGNS | Still take care. This does not prove it is safe. |
+
+Do not paste passwords, OTPs or ID card numbers here.
+""")
+
 # --- Single email classifier ---
-email_text = st.text_area("Paste email text here:")
+email_text = st.text_area("Paste email text here:", placeholder="Example: You are selected for a job. Pay Rs 2,000 registration fee today.")
 if st.button("Classify"):
     if email_text.strip() == "":
         st.warning("Please paste some email text first.")
@@ -80,13 +99,13 @@ def show(r):
     if r["not_checked"]:
         st.caption("Not checked: " + ", ".join(r["not_checked"]))
 
-url = st.text_input("Website address")
+url = st.text_input("Website address", placeholder="Example: https://company.example/careers")
 if st.button("Check website") and url:
     show(check_url(url))
-sender = st.text_input("Sender's email address")
-reply_to = st.text_input("Reply-to address (optional)")
-official = st.text_input("Company's official website (required: search for it yourself, do not copy it from the email)")
-headers = st.text_area("Full email headers (optional)")
+sender = st.text_input("Sender's email address", placeholder="Example: hr@company.example", help="The address in the From line.")
+reply_to = st.text_input("Reply-to address (optional)", placeholder="Usually empty. Example: company.jobs@gmail.com", help="Fill only if Reply goes to a different address.")
+official = st.text_input("Company's official website (required: search for it yourself, do not copy it from the email)", placeholder="Example: company.example")
+headers = st.text_area("Full email headers (optional)", placeholder="Usually empty. Gmail: open the email, three dots, Show original, then paste here.")
 if st.button("Check sender"):
     if "@" not in sender or "." not in official:
         st.error("Enter both the sender's email address and the company's official website.")
