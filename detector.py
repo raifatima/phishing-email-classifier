@@ -15,6 +15,13 @@ def norm(s):
 
 PAY = r"(easypaisa|jazzcash|western union|gift card|usdt|bitcoin)"
 RULES = [
+ (60, "Asks you to pass on a code 'sent by mistake' (a common account theft trick): never share it, OTP or code", [
+  r"(code|otp).{0,30}(by mistake|by accident|wrong number)", r"(by mistake|by accident|wrong number).{0,60}(code|otp)",
+  r"(ghalti|galti) se.{0,60}(code|otp)", r"(code|otp).{0,40}(ghalti|galti) se", r"غلطی سے.{0,60}کوڈ", r"गलती से.{0,60}(कोड|ओटीपी)"]),
+ (60, "Asks you to send an OTP, PIN or ID card number", [
+  r"\b(share|shate|send|give|submit|provide|tell)\b.{0,25}\b(otp|pin|cnic|id card( number| no)?|identity card|aadhaar)\b",
+  r"\b(otp|pin|cnic|shanakhti card|id card)\b.{0,30}\b(share|send|bhej\w*|bata\w*)\b",
+  r"(شناختی کارڈ|او ٹی پی|پن کوڈ).{0,30}(بھیج|بتا|شیئر)", r"(आधार|पहचान पत्र|ओटीपी|पिन).{0,30}(भेज|बता|शेयर)"]),
  (60, "Asks for money before you can start a job", [
   r"(deposit|pay|send).{0,25}\d.{0,30}(uniform|training|id card|registration).{0,30}(before|to) (join|start)"]),
  (60, "Asks you to send money for a loan", [
@@ -78,7 +85,8 @@ RULES = [(w, why, [re.compile(fold(p)) for p in ps]) for w, why, ps in RULES]
 BRANDS = {"paypal": ["paypal.com"], "easypaisa": ["easypaisa.com.pk"], "jazzcash": ["jazzcash.com.pk"],
           "daraz": ["daraz.pk"], "amazon": ["amazon.com", "amazon.ae", "amazon.in", "amazon.sa", "amazon.co.uk"],
           "linkedin": ["linkedin.com"]}
-SAFE_ADVICE = [r"(never|do not|don't) (share|send) (your |this )?(otp|pin|password|code)( with anyone)?",
+SAFE_ADVICE = [r"(never|do not|don't) (share|send) (your |this )?(otp|pin|password|code|cnic|id card)( number)?((, or|,| or| and) ?(your )?(otp|pin|password|code|cnic|id card)( number)?)*( with anyone)?",
+               r"(never|do not|don't) (share|send) (your |this )?(otp|pin|password|code)( with anyone)?",
                r"(او ٹی پی|کوڈ)[^۔.!]{0,30}(نہ|مت) (بتائیں|بھیجیں|شیئر کریں)",
                r"(ओटीपी|कोड)[^।.!]{0,30}(न|ना|मत) (बताएं|भेजें)",
                r"(otp|pin|password|code) (kisi (ko|ke sath|se) )?(share )?(na|nah|mat) (karein|karen|batayen|batain|bataen)"]

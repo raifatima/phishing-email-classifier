@@ -40,6 +40,8 @@ with st.expander("How to use this app"):
 | VERIFY FIRST | Confirm through the official website before doing anything. |
 | NO STRONG WARNING SIGNS | Still take care. This does not prove it is safe. |
 
+**OTP codes:** enter a code yourself, only for a login you started. Never send or read it to another person. If you did not ask for a code, do not enter or share it.
+
 Do not paste passwords, OTPs or ID card numbers here.
 """)
 
